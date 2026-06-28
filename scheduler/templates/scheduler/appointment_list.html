@@ -1,0 +1,39 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<h2>My Appointments</h2>
+<a href="{% url 'appointment_create' %}" class="btn" style="margin-bottom: 20px;">+ Book New Appointment</a>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+            <tr>
+                <td>{{ appt.client_name }}</td>
+                <td>{{ appt.date }}</td>
+                <td>{{ appt.start_time|time:"H:i" }} - {{ appt.end_time|time:"H:i" }}</td>
+                <td><strong>{{ appt.status }}</strong></td>
+                <td>
+                    <a href="{% url 'appointment_update' appt.pk %}">Edit</a> | 
+                    <a href="{% url 'appointment_delete' appt.pk %}" style="color: red;">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No appointments scheduled yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

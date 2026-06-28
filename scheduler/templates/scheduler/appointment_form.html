@@ -1,0 +1,12 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Save Appointment</button>
+    <a href="{% url 'appointment_list' %}" style="margin-left: 15px;">Cancel</a>
+</form>
+{% endblock %}

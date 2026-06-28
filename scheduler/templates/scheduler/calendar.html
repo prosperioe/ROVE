@@ -1,0 +1,58 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Interactive Calendar{% endblock %}
+
+{% block content %}
+<h2>Interactive Schedule</h2>
+<p>View, track, and manage your time slots across Month, Week, and Day perspectives.</p>
+<hr>
+
+<div id="calendar-container">
+    <div id="calendar"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            editable: false, // Set to true in later phases for drag-and-drop
+            selectable: true,
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            // Feeds data seamlessly from your Django API route
+            events: "{% url 'appointment_json' %}",
+            
+            // Layout enhancements
+            height: 'auto',
+            aspectRatio: 1.5,
+            eventTimeFormat: {
+                hour: '2-digit',
+                minute: '2-digit',
+                meridiem: false,
+                hour12: false
+            }
+        });
+        
+        calendar.render();
+    });
+</script>
+
+<style>
+    #calendar-container {
+        background: var(--glass-bg);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        padding: 20px;
+        border-radius: var(--border-radius);
+        margin-top: 20px;
+    }
+</style>
+
+{% endblock %}

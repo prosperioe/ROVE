@@ -1,0 +1,14 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Confirm Deletion{% endblock %}
+
+{% block content %}
+<h2>Are you sure?</h2>
+<p>You are about to delete the appointment for <strong>{{ appointment.client_name }}</strong> on <strong>{{ appointment.date }}</strong>.</p>
+<p>This action cannot be undone.</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn" style="background-color: #e74c3c;">Yes, Delete Permanently</button>
+    <a href="{% url 'appointment_list' %}" style="margin-left: 15px;">Cancel</a>
+</form>
+{% endblock %}

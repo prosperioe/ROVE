@@ -1,0 +1,39 @@
+<h3>Upcoming Schedule</h3>
+{% if upcoming %}
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in upcoming %}
+            <tr>
+                <td>{{ appt.client_name }}</td>
+                <td>{{ appt.date }}</td>
+                <td>{{ appt.start_time|time:"H:i" }}</td>
+                <td>{{ appt.end_time|time:"H:i" }}</td>
+                <td>
+                    {% if appt.status == 'Pending' %}
+                        <span style="color: #f39c12; font-weight: bold;">{{ appt.status }}</span>
+                    {% elif appt.status == 'Confirmed' %}
+                        <span style="color: #27ae60; font-weight: bold;">{{ appt.status }}</span>
+                    {% else %}
+                        <strong>{{ appt.status }}</strong>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<br>
+<a href="{% url 'appointment_list' %}" class="btn" style="background-color: #7f8c8d;">View All Appointments</a>
+{% else %}
+<p>You have no upcoming appointments. <a href="{% url 'appointment_create' %}">Book one now.</a></p>
+{% endif %}

@@ -1,0 +1,32 @@
+{% extends 'scheduler/base.html' %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<h2>Register</h2>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    
+    <input type="checkbox" id="show-pass" onclick="togglePasswords()"> 
+    <label for="show-pass">Show Passwords</label>
+    <br><br>
+
+    <button type="submit" class="btn">Create Account</button>
+</form>
+<p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+
+<script>
+    function togglePasswords() {
+        var pass1 = document.getElementById("id_password1");
+        var pass2 = document.getElementById("id_password2");
+        
+        if (pass1 && pass1.type === "password") {
+            pass1.type = "text";
+            if(pass2) pass2.type = "text";
+        } else {
+            if(pass1) pass1.type = "password";
+            if(pass2) pass2.type = "password";
+        }
+    }
+</script>
+{% endblock %}
