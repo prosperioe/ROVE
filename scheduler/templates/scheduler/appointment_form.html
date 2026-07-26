@@ -6,7 +6,11 @@
 <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="btn">Save Appointment</button>
-    <a href="{% url 'appointment_list' %}" style="margin-left: 15px;">Cancel</a>
+    <button type="submit" class="btn">{{ submit_label|default:"Save Appointment" }}</button>
+    {% if cancel_url %}
+        <a href="{% url cancel_url %}" style="margin-left: 15px;">Cancel</a>
+    {% else %}
+        <a href="{% url 'appointment_list' %}" style="margin-left: 15px;">Cancel</a>
+    {% endif %}
 </form>
 {% endblock %}

@@ -1,8 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .forms import UserRegisterForm, AppointmentForm
-from .models import Appointment
+from django.conf import settings
+from django.core.mail import send_mail
+from .forms import UserRegisterForm, AppointmentForm, InquiryForm
+from .models import Appointment, SaaSProject
 from datetime import date
 from django.http import JsonResponse
 
@@ -25,15 +27,39 @@ def appointment_list(request):
 @login_required
 def appointment_create(request):
     if request.method == 'POST':
-        form = AppointmentForm(request.POST)
+        form = InquiryForm(request.POST)
         if form.is_valid():
-            appointment = form.save(commit=False)
-            appointment.user = request.user # Lock record to current user
-            appointment.save()
-            return redirect('appointment_list')
+            inquiry_type = form.cleaned_data['inquiry_type']
+            subject = f"ROVE Inquiry: {inquiry_type}"
+            message = (
+                f"Name: {form.cleaned_data['name']}\n"
+                f"Email: {form.cleaned_data['email']}\n"
+                f"Inquiry Type: {inquiry_type}\n\n"
+                f"Message:\n{form.cleaned_data['message']}"
+            )
+            recipient_email = getattr(settings, 'CONTACT_EMAIL', settings.DEFAULT_FROM_EMAIL)
+
+            try:
+                send_mail(
+                    subject=subject,
+                    message=message,
+                    from_email=None,
+                    recipient_list=[recipient_email],
+                    fail_silently=False,
+                )
+            except Exception:
+                messages.error(request, 'Your inquiry could not be sent. Please try again later.')
+            else:
+                messages.success(request, 'Your inquiry has been sent successfully.')
+                return redirect('dashboard')
     else:
-        form = AppointmentForm()
-    return render(request, 'scheduler/appointment_form.html', {'form': form, 'title': 'New Appointment'})
+        form = InquiryForm()
+    return render(request, 'scheduler/appointment_form.html', {
+        'form': form,
+        'title': 'Professional Inquiry',
+        'submit_label': 'Send Inquiry',
+        'cancel_url': 'dashboard',
+    })
 
 @login_required
 def appointment_update(request, pk):
@@ -60,6 +86,7 @@ def appointment_delete(request, pk):
 def dashboard(request):
     # Fetch all appointments for the logged-in user securely
     user_appointments = Appointment.objects.filter(user=request.user)
+    saas_projects = SaaSProject.objects.all()
     
     # Calculate metrics
     total = user_appointments.count()
@@ -74,6 +101,7 @@ def dashboard(request):
         'pending': pending,
         'confirmed': confirmed,
         'upcoming': upcoming,
+        'saas_projects': saas_projects,
     }
     return render(request, 'scheduler/dashboard.html', context)
 
